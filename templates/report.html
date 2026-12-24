@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ crop.id }}. {{ crop.name }} - Detailed Report</title>
+  <style>
+    body { font-family: Helvetica, Arial, sans-serif; font-size: 11pt; color: #1e293b; background: #f8fafc; padding: 24px; }
+    .card { max-width: 720px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px; }
+    h1 { color: #047857; font-size: 16pt; margin: 0 0 4px 0; }
+    .sub { color: #64748b; font-size: 9pt; margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; margin-bottom: 18px; }
+    th { background-color: #f1f5f9; text-align: left; padding: 7px; border-bottom: 1px solid #cbd5e1; font-size: 9pt; }
+    td { padding: 7px; border-bottom: 1px solid #e2e8f0; font-size: 9.5pt; }
+    .summary td { background-color: #f8fafc; border: 1px solid #e2e8f0; width: 33%; padding: 10px; }
+    .lbl { font-size: 8pt; color: #64748b; margin-bottom: 3px; }
+    .val { font-size: 11pt; font-weight: bold; }
+    .right { text-align: right; }
+    .actions { text-align: right; margin-top: 18px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+    .btn { display: inline-block; padding: 8px 14px; font-size: 10pt; font-weight: bold; text-decoration: none; border-radius: 6px; color: #ffffff; margin-left: 6px; }
+    .btn-green { background-color: #059669; }
+    .btn-dark { background-color: #1e293b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>{{ crop.id }}. {{ crop.name }} - Detailed Report</h1>
+    <div class="sub">{{ crop.field_name }} • {{ crop.acres }} acres • Planted on {{ crop.planted_date | dmy }}</div>
+
+    <table class="summary">
+      <tr>
+        <td><div class="lbl">Total Expense</div><div class="val">Rs. {{ m.exp | inr }}</div></td>
+        <td><div class="lbl">Remaining Balance</div><div class="val">Rs. {{ m.bal | inr }}</div></td>
+        <td><div class="lbl">Total Revenue</div><div class="val">Rs. {{ m.rev | inr }}</div></td>
+      </tr>
+      <tr>
+        <td><div class="lbl">{{ m.label }}</div><div class="val">{{ m.sign }}Rs. {{ (m.net | abs) | inr }}</div></td>
+        <td><div class="lbl">Cost / Acre</div><div class="val">Rs. {{ (m.exp / crop.acres) | inr }}</div></td>
+        <td><div class="lbl">Profit / Acre</div><div class="val">Rs. {{ (m.net / crop.acres) | inr }}</div></td>
+      </tr>
+    </table>
+
+    <h3>Expense History</h3>
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Category</th><th>Note</th><th class="right">Amount</th></tr>
+      </thead>
+      <tbody>
+        {% for e in crop.expenses %}
+        <tr>
+          <td>{{ e.expense_date | dmy }}</td>
+          <td>{{ e.category | capitalize }}</td>
+          <td>{{ e.note or "-" }}</td>
+          <td class="right">Rs. {{ e.amount | inr }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" style="text-align:center;color:#94a3b8;">No expenses logged yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h3>Harvest History</h3>
+    <table>
+      <thead>
+        <tr><th>Date</th><th class="right">Quantity</th><th class="right">Rate</th><th class="right">Revenue</th></tr>
+      </thead>
+      <tbody>
+        {% for h in crop.harvests %}
+        <tr>
+          <td>{{ h.harvest_date | dmy }}</td>
+          <td class="right">{{ "{:,.2f}".format(h.quantity_kg) }} kg</td>
+          <td class="right">Rs. {{ h.price_per_kg | inr }}/kg</td>
+          <td class="right">Rs. {{ h.revenue | inr }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" style="text-align:center;color:#94a3b8;">No harvests recorded yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if not is_download %}
+    <div class="actions">
+      <a href="/crops/{{ crop.id }}/report/download" class="btn btn-green">Download PDF</a>
+      <a href="/" class="btn btn-dark">Back to Dashboard</a>
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>
